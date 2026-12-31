@@ -173,6 +173,12 @@ vim.g.lightline = { colorscheme = 'horizon' }
 vim.g.gitgutter_highlight_lines = 1
 
 --------------------------
+-- Plugin render-markdown
+--------------------------
+-- ambiwidth=double だとアイコンが sign 列の幅 (2) を超えてエラーになるため無効化
+require('render-markdown').setup({ sign = { enabled = false } })
+
+--------------------------
 -- Plugin coc.nvim
 --------------------------
 vim.keymap.set('i', '<Tab>', function()

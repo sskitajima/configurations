@@ -1,0 +1,69 @@
+# ホームディレクトリ以下の設定 (一般ユーザーで実行される)
+- name: User environment
+  hosts: localhost
+  gather_facts: false
+  vars:
+    home: "{{ lookup('ansible.builtin.env', 'HOME') }}"
+  vars_files:
+    - vars.yml
+  tasks:
+    - name: Clone zsh repositories
+      ansible.builtin.git:
+        repo: "{{ item.repo }}"
+        dest: "{{ item.dest }}"
+        version: "{{ item.version }}"
+        # ブランチ指定の場合、既存のクローンは更新しない (oh-my-zsh は自身で更新する)
+        update: "{{ item.version != 'master' }}"
+      loop: "{{ git_repos }}"
+      loop_control:
+        label: "{{ item.dest }}"
+
+    - name: Create config directories
+      ansible.builtin.file:
+        path: "{{ item.dest | dirname }}"
+        state: directory
+      loop: "{{ config_files }}"
+      loop_control:
+        label: "{{ item.dest | dirname }}"
+
+    - name: Copy config files (an existing different file is backed up)
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../{{ item.src }}"
+        dest: "{{ item.dest }}"
+        mode: "0644"
+        backup: true
+      loop: "{{ config_files }}"
+      loop_control:
+        label: "{{ item.dest }}"
+
+    - name: Create vim-plug directory
+      ansible.builtin.file:
+        path: "{{ home }}/.local/share/nvim/site/autoload"
+        state: directory
+
+    - name: Install vim-plug
+      ansible.builtin.get_url:
+        url: "https://raw.githubusercontent.com/junegunn/vim-plug/{{ vim_plug_version }}/plug.vim"
+        dest: "{{ home }}/.local/share/nvim/site/autoload/plug.vim"
+        mode: "0644"
+        force: true
+      # 初回の --check では上のディレクトリがまだ存在せず失敗するため
+      ignore_errors: "{{ ansible_check_mode }}"
+
+    # プラグインの一覧は init.lua の Plug 行が唯一の定義
+    - name: Find missing neovim plugins
+      ansible.builtin.command: &find_missing
+        argv: [nvim, --headless, -c, "luafile {{ playbook_dir }}/files/missing_plugins.lua", -c, "qall!"]
+      register: missing_before
+      changed_when: false
+
+    - name: Install neovim plugins
+      ansible.builtin.command:
+        argv: [nvim, --headless, -c, "PlugInstall --sync", -c, "qall!"]
+      when: "'MISSING_PLUGIN' in missing_before.stdout | default('')"
+
+    - name: Verify that all neovim plugins are installed
+      ansible.builtin.command: *find_missing
+      register: missing_after
+      changed_when: false
+      failed_when: missing_after.rc != 0 or 'MISSING_PLUGIN' in missing_after.stdout

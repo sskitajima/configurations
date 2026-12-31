@@ -1,0 +1,6 @@
+# Linux 側で使うファイルは Windows の git でも LF のままにする
+*.sh       text eol=lf
+*.yml      text eol=lf
+*.lua      text eol=lf
+.zshrc     text eol=lf
+.tmux.conf text eol=lf

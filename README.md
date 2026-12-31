@@ -18,15 +18,19 @@ code --list-extensions > vscode_extension_list.txt
 PowerShell -ExecutionPolicy RemoteSigned "install_extension.ps1" "vscode_extension_list.txt"
 ```
 
-## Terminal settings
+## Terminal settings (zsh, neovim, tmux)
 
-- zsh
-- oh-my-zsh
-- neovim
-- tmux
-- fzf
-   - `sudo apt install fzf`
-- Clone [zsh-git-prompt](https://github.com/olivierverdier/zsh-git-prompt) to `~/.config`
+Managed with Ansible for Ubuntu (including WSL). Run as a normal user:
+
+```
+./setup.sh
+```
+
+It is idempotent: edit the files below and run it again to apply changes. Existing config files that differ are backed up next to the original.
+
+- Preview changes: `./setup.sh --check --diff` (installs Ansible itself if missing)
+- Packages, git repositories and config file destinations: `ansible/vars.yml`
+- Neovim plugins: `Plug` lines in `init.lua`
 
 ## Reference
 

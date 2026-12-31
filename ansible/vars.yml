@@ -1,0 +1,34 @@
+# 環境の定義。パッケージや配置するファイルの追加・変更はここで行う。
+
+apt_packages:
+  - zsh
+  - neovim
+  - tmux
+  - git
+  - curl
+  - fzf
+  - command-not-found # oh-my-zsh の command-not-found プラグイン
+  - nodejs            # coc.nvim
+  - npm               # coc.nvim の拡張機能 (:CocInstall)
+  - python-is-python3 # zsh-git-prompt が `python` コマンドを呼び出す
+  - wl-clipboard      # tmux / neovim のクリップボード連携
+
+# version を変えて setup.sh を再実行すると、そのバージョンに切り替わる
+git_repos:
+  - repo: https://github.com/ohmyzsh/ohmyzsh.git
+    dest: "{{ home }}/.oh-my-zsh"
+    version: master
+  - repo: https://github.com/olivierverdier/zsh-git-prompt.git
+    dest: "{{ home }}/.config/zsh-git-prompt"
+    version: master
+
+vim_plug_version: 0.14.0
+
+# src はリポジトリのルートからの相対パス
+config_files:
+  - src: .zshrc
+    dest: "{{ home }}/.zshrc"
+  - src: .tmux.conf
+    dest: "{{ home }}/.tmux.conf"
+  - src: init.lua
+    dest: "{{ home }}/.config/nvim/init.lua"
